@@ -14,7 +14,7 @@ public final class CreeperfallWaveManager {
 	private final GameSpace gameSpace;
 	private final CreeperfallActive game;
 	private final ServerLevel level;
-	private int totalCreepers = 10;
+	private int totalCreepers = 1;
 	private int creepersRemaining = totalCreepers;
 	private int unspawnedCreepers = totalCreepers;
 	private final int totalWaves;
@@ -43,7 +43,7 @@ public final class CreeperfallWaveManager {
 		if (creepersRemaining <= 0) {
 			if (currentWave >= totalWaves) return true;
 
-			this.totalCreepers += 10;
+			this.totalCreepers += 0;
 			this.creepersRemaining = totalCreepers;
 			this.unspawnedCreepers = totalCreepers;
 			countdownToNextSpawn = spawnDelay;

@@ -89,6 +89,10 @@ public class CreeperfallActive {
     private final ServerLevel level;
     private boolean hasPlayerDied = false;
 
+    private boolean finished = false;
+    private boolean resultBroadcast = false;
+    private int closeCountdown = 20 * 30;
+
     private CreeperfallActive(GameSpace gameSpace, ServerLevel level, CreeperfallMap map, GlobalWidgets widgets, CreeperfallConfig config, Set<PlayerRef> participants) {
         this.gameSpace = gameSpace;
         this.level = level;
@@ -297,7 +301,7 @@ public class CreeperfallActive {
     }
 
     private void tick() {
-        tracker.clean();
+        tracker.clean(); // TODO: Figure out a better way to do this
 
         for (CreeperfallParticipant participant: participants.values()) {
             if (!participant.gameStarted) {
@@ -307,53 +311,24 @@ public class CreeperfallActive {
         }
 
         boolean participantsEmpty = participants.isEmpty();
-        boolean finished = participantsEmpty;
 
-        if (!participantsEmpty) {
+        if (!participantsEmpty && !finished) {
             finished = waveManager.tick();
             waveManager.updateWaveBar(waveBar);
         }
 
         if (!finished) {
             arrowReplenishTimer.tick();
+            finished = participantsEmpty;
+        } else {
+            this.broadcastResult();
+
+            if (closeCountdown > 0) {
+                closeCountdown -= 1;
+            } else {
+                this.gameSpace.close(GameCloseReason.FINISHED);
+            }
         }
-
-//        long time = level.getGameTime();
-//
-//        if (finishedEarly) {
-//            long remainingTime = this.stageManager.finishTime - level.getGameTime();
-//            if (remainingTime >= 0) this.stageManager.finishEarly(remainingTime);
-//        }
-
-//        CreeperfallStageManager.IdleTickResult result = this.stageManager.tick(time, gameSpace);
-
-//        switch (result) {
-//            case CONTINUE_TICK:
-//                break;
-//            case TICK_FINISHED:
-//                return;
-//            case GAME_STARTED:
-//                for (CreeperfallParticipant participant: participants.values()) {
-//                    participant.notifyOfStart();
-//                    participant.replenishArrows();
-//                }
-//                return;
-//            case GAME_FINISHED:
-//                this.broadcastResult();
-//                return;
-//            case GAME_CLOSED:
-//                this.gameSpace.close(GameCloseReason.FINISHED);
-//                return;
-//        }
-
-//        if (finishedEarly) {
-//            this.timerBar.update(0, this.config.timeLimitSecs * 20L);
-//        }
-//        else {
-//            this.timerBar.update(this.stageManager.finishTime - time, this.config.timeLimitSecs * 20L);
-//            creeperSpawnLogic.tick();
-//            arrowReplenishTimer.tick();
-//        }
     }
 
 
@@ -411,6 +386,9 @@ public class CreeperfallActive {
     }
 
     private void broadcastResult() {
+        if (resultBroadcast) return;
+
+        resultBroadcast = true;
         Component message = Component.translatable("game.creeperfall.end.success.all");
         SoundEvent sound = SoundEvents.VILLAGER_CELEBRATE;
 
