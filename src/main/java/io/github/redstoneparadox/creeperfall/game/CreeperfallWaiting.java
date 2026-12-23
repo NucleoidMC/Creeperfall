@@ -3,6 +3,7 @@ package io.github.redstoneparadox.creeperfall.game;
 import io.github.redstoneparadox.creeperfall.game.config.CreeperfallConfig;
 import io.github.redstoneparadox.creeperfall.game.map.CreeperfallMap;
 import io.github.redstoneparadox.creeperfall.game.map.CreeperfallMapGenerator;
+import io.github.redstoneparadox.creeperfall.game.participant.ParticipantManager;
 import io.github.redstoneparadox.creeperfall.game.spawning.CreeperfallPlayerSpawnLogic;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.Items;
@@ -31,15 +32,15 @@ public class CreeperfallWaiting {
     private final GameSpace gameSpace;
     private final CreeperfallMap map;
     private final CreeperfallConfig config;
-    private final CreeperfallPlayerSpawnLogic spawnLogic;
     private final ServerLevel level;
+    private final ParticipantManager participantManager;
 
     private CreeperfallWaiting(GameSpace gameSpace, ServerLevel level, CreeperfallMap map, CreeperfallConfig config) {
         this.gameSpace = gameSpace;
         this.level = level;
         this.map = map;
         this.config = config;
-        this.spawnLogic = new CreeperfallPlayerSpawnLogic(level, map);
+        this.participantManager = new ParticipantManager(config, level, map, gameSpace);
     }
 
     public static GameOpenProcedure open(GameOpenContext<CreeperfallConfig> context) {
@@ -51,37 +52,20 @@ public class CreeperfallWaiting {
                 .setGenerator(map.asGenerator(context.server()))
                 .setGameRule(GameRules.NATURAL_HEALTH_REGENERATION, false);
 
-        return context.openWithLevel(levelConfig, (game, level) -> {
-            CreeperfallWaiting waiting = new CreeperfallWaiting(game.getGameSpace(), level, map, context.config());
+        return context.openWithLevel(levelConfig, (activity, level) -> {
+            CreeperfallWaiting waiting = new CreeperfallWaiting(activity.getGameSpace(), level, map, context.config());
 
-            GameWaitingLobby.addTo(game, config.playerConfig);
-            game.listen(GamePlayerEvents.OFFER, JoinOffer::accept);
-            game.listen(GamePlayerEvents.ACCEPT, offer -> offer.teleport(level, Vec3.atBottomCenterOf(map.spawn)));
-            game.listen(GameActivityEvents.REQUEST_START, waiting::requestStart);
-            game.listen(GamePlayerEvents.ADD, waiting::addPlayer);
-            game.listen(PlayerDeathEvent.EVENT, waiting::onPlayerDeath);
-            game.listen(ItemUseEvent.EVENT, waiting::onItemUse);
+            GameWaitingLobby.addTo(activity, config.playerConfig);
+            activity.listen(GameActivityEvents.REQUEST_START, waiting::requestStart);
+            activity.listen(ItemUseEvent.EVENT, waiting::onItemUse);
+
+            waiting.participantManager.listen(activity);
         });
     }
 
     private GameResult requestStart() {
         CreeperfallActive.open(this.gameSpace, this.level, this.map, this.config);
         return GameResult.ok();
-    }
-
-    private void addPlayer(ServerPlayer player) {
-        this.spawnPlayer(player);
-    }
-
-    private EventResult onPlayerDeath(ServerPlayer player, DamageSource source) {
-        player.setHealth(20.0f);
-        this.spawnPlayer(player);
-        return EventResult.DENY;
-    }
-
-    private void spawnPlayer(ServerPlayer player) {
-        this.spawnLogic.resetPlayer(player, this.gameSpace.getPlayers().participants().contains(player) ? GameType.ADVENTURE : GameType.SPECTATOR, true);
-        this.spawnLogic.spawnPlayer(player);
     }
 
     private InteractionResult onItemUse(ServerPlayer player, InteractionHand hand) {

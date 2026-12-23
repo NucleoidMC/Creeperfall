@@ -19,6 +19,7 @@ import net.minecraft.world.level.GameType;
 
 import java.util.Set;
 
+// TODO: Merge into ParticipantManager
 public class CreeperfallPlayerSpawnLogic {
     private final CreeperfallMap map;
     private final ServerLevel level;
