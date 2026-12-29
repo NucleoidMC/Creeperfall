@@ -8,6 +8,7 @@ import io.github.redstoneparadox.creeperfall.entity.CreeperfallSkeleton;
 import io.github.redstoneparadox.creeperfall.game.config.CreeperfallConfig;
 import io.github.redstoneparadox.creeperfall.game.map.CreeperfallMap;
 import io.github.redstoneparadox.creeperfall.game.participant.CreeperfallParticipant;
+import io.github.redstoneparadox.creeperfall.game.participant.ParticipantManager;
 import io.github.redstoneparadox.creeperfall.game.shop.CreeperfallShop;
 import io.github.redstoneparadox.creeperfall.game.spawning.CreeperfallCreeperSpawnLogic;
 import io.github.redstoneparadox.creeperfall.game.spawning.CreeperfallPlayerSpawnLogic;
@@ -80,31 +81,25 @@ public class CreeperfallActive {
 
     // TODO replace with ServerPlayerEntity if players are removed upon leaving
     private final EntityTracker tracker;
-    private final Object2ObjectMap<PlayerRef, CreeperfallParticipant> participants;
     private final CreeperfallPlayerSpawnLogic playerSpawnLogic;
+    private final ParticipantManager participantManager;
     private final CreeperfallStageManager stageManager;
     private final CreeperfallWaveManager waveManager;
     private final CreeperfallWaveBar waveBar;
-    private final Timer arrowReplenishTimer;
     private final ServerLevel level;
-    private boolean hasPlayerDied = false;
 
     private boolean finished = false;
     private boolean resultBroadcast = false;
     private int closeCountdown = 20 * 30;
 
-    private CreeperfallActive(GameSpace gameSpace, ServerLevel level, CreeperfallMap map, GlobalWidgets widgets, CreeperfallConfig config, Set<PlayerRef> participants) {
+    private CreeperfallActive(GameSpace gameSpace, ServerLevel level, CreeperfallMap map, GlobalWidgets widgets, CreeperfallConfig config, ParticipantManager participantManager) {
         this.gameSpace = gameSpace;
         this.level = level;
         this.config = config;
         this.gameMap = map;
-        this.tracker = new EntityTracker();
+		this.participantManager = participantManager;
+		this.tracker = new EntityTracker();
         this.playerSpawnLogic = new CreeperfallPlayerSpawnLogic(level, map);
-        this.participants = new Object2ObjectOpenHashMap<>();
-
-        for (PlayerRef player : participants) {
-            this.participants.put(player, new CreeperfallParticipant(player, level, config));
-        }
 
         // TODO: Grab block bounds from map region
         // TODO: Clean this up and get rid of the old logic, maybe even get rid of this class altogether
@@ -133,17 +128,12 @@ public class CreeperfallActive {
                 random
                 );
         this.waveBar = new CreeperfallWaveBar(widgets);
-        int arrowReplenishTime = config.arrowReplenishTimeSeconds * 20;
-        this.arrowReplenishTimer = Timer.createRepeating(arrowReplenishTime, this::onReplenishArrows);
     }
 
-    public static void open(GameSpace gameSpace, ServerLevel level, CreeperfallMap map, CreeperfallConfig config) {
+    public static void open(GameSpace gameSpace, ServerLevel level, CreeperfallMap map, CreeperfallConfig config, ParticipantManager participantManager) {
         gameSpace.setActivity(game -> {
-            Set<PlayerRef> participants = gameSpace.getPlayers().participants().stream()
-                    .map(PlayerRef::of)
-                    .collect(Collectors.toSet());
             GlobalWidgets widgets = GlobalWidgets.addTo(game);
-            CreeperfallActive active = new CreeperfallActive(gameSpace, level, map, widgets, config, participants);
+            CreeperfallActive active = new CreeperfallActive(gameSpace, level, map, widgets, config, participantManager);
 
             game.setRule(GameRuleType.CRAFTING, EventResult.DENY);
             game.setRule(GameRuleType.PORTALS, EventResult.DENY);
@@ -159,20 +149,12 @@ public class CreeperfallActive {
             game.listen(GameActivityEvents.DISABLE, active::onClose);
             game.listen(GameActivityEvents.STATE_UPDATE, state -> state.canPlay(false));
 
-            game.listen(GamePlayerEvents.OFFER, JoinOffer::acceptSpectators);
-            game.listen(GamePlayerEvents.ACCEPT, offer -> offer.teleport(level, Vec3.atBottomCenterOf(map.spawn)));
-            game.listen(GamePlayerEvents.ADD, active::addPlayer);
-            game.listen(GamePlayerEvents.REMOVE, active::removePlayer);
-
             game.listen(GameActivityEvents.TICK, active::tick);
             game.listen(ExplosionDetonatedEvent.EVENT, active::onExplosion);
             game.listen(EntityDeathEvent.EVENT, active::onEntityDeath);
             game.listen(EntityDropItemsEvent.EVENT, active::onDropLoot);
             game.listen(ItemUseEvent.EVENT, active::onUseItem);
 
-            game.listen(PlayerDamageEvent.EVENT, active::onPlayerDamage);
-            game.listen(PlayerDeathEvent.EVENT, active::onPlayerDeath);
-            game.listen(PlayerAttackEntityEvent.EVENT, active::onAttackEntity);
             game.listen(ProjectileHitEvent.ENTITY, active::onEntityHit);
         });
     }
@@ -225,16 +207,7 @@ public class CreeperfallActive {
         tracker.add(entity);
     }
 
-    private void onReplenishArrows() {
-        for (CreeperfallParticipant participant: participants.values()) {
-            participant.replenishArrows();
-        }
-    }
-
     private void onOpen() {
-        for (PlayerRef ref : this.participants.keySet()) {
-            ref.ifOnline(level, this::spawnParticipant);
-        }
         this.stageManager.onOpen(this.level.getGameTime(), this.config);
     }
 
@@ -242,84 +215,23 @@ public class CreeperfallActive {
 
     }
 
-    private void addPlayer(ServerPlayer player) {
-        if (!this.participants.containsKey(PlayerRef.of(player))) {
-            this.spawnSpectator(player);
-        }
-    }
-
-    private void removePlayer(ServerPlayer player) {
-        this.participants.remove(PlayerRef.of(player));
-    }
-
-    private EventResult onPlayerDamage(ServerPlayer player, DamageSource source, float amount) {
-        Entity sourceEntity = source.getDirectEntity();
-
-        if (sourceEntity instanceof Arrow) {
-            Entity owner = ((Arrow) sourceEntity).getOwner();
-
-            if (owner instanceof Skeleton) {
-                return EventResult.DENY;
-            }
-        }
-
-        // TODO handle damage
-        //this.spawnParticipant(player);
-        return EventResult.PASS;
-    }
-
-    private EventResult onPlayerDeath(ServerPlayer player, DamageSource source) {
-        this.removePlayer(player);
-        this.spawnSpectator(player);
-
-        PlayerSet players = this.gameSpace.getPlayers();
-        hasPlayerDied = true;
-
-        players.sendMessage(source.getLocalizedDeathMessage(player));
-
-        return EventResult.DENY;
-    }
-
-    private EventResult onAttackEntity(ServerPlayer attacker, InteractionHand hand, Entity attacked, EntityHitResult hitResult) {
-        if (!(attacked instanceof Creeper)) return EventResult.DENY;
-        return EventResult.PASS;
-    }
-
     private EventResult onEntityHit(Projectile entity, EntityHitResult hitResult) {
         if (!(hitResult.getEntity() instanceof Creeper)) return EventResult.DENY;
         return EventResult.PASS;
     }
 
-    private void spawnParticipant(ServerPlayer player) {
-        this.playerSpawnLogic.resetPlayer(player, GameType.SURVIVAL, false);
-        this.playerSpawnLogic.spawnPlayer(player);
-    }
-
-    private void spawnSpectator(ServerPlayer player) {
-        this.playerSpawnLogic.resetPlayer(player, GameType.SPECTATOR, false);
-        this.playerSpawnLogic.spawnPlayer(player);
-    }
-
     private void tick() {
         tracker.clean(); // TODO: Figure out a better way to do this
+        int remaining = participantManager.tick();
+        boolean noPlayers = remaining == 0;
 
-        for (CreeperfallParticipant participant: participants.values()) {
-            if (!participant.gameStarted) {
-                participant.notifyOfStart();
-                participant.replenishArrows();
-            }
-        }
-
-        boolean participantsEmpty = participants.isEmpty();
-
-        if (!participantsEmpty && !finished) {
+        if (!noPlayers && !finished) {
             finished = waveManager.tick();
             waveManager.updateWaveBar(waveBar);
         }
 
         if (!finished) {
-            arrowReplenishTimer.tick();
-            finished = participantsEmpty;
+            finished = noPlayers;
         } else {
             this.broadcastResult();
 
@@ -331,14 +243,13 @@ public class CreeperfallActive {
         }
     }
 
-
-
     private EventResult onExplosion(Explosion explosion, List<BlockPos> blockPos) {
         blockPos.clear();
 
         return EventResult.PASS;
     }
 
+    @Deprecated
     private EventResult onEntityDeath(LivingEntity entity, DamageSource source) {
         if (entity instanceof Creeper) {
             @Nullable Entity sourceEntity = source.getDirectEntity();
@@ -355,6 +266,7 @@ public class CreeperfallActive {
                 }
             }
 
+            // TODO: Handle loot in ParticipantManager
             if (player != null) {
                 int maxEmeralds = config.emeraldRewardCount.max().orElse(1024);
                 int minEmeralds = config.emeraldRewardCount.min().orElse(0);
@@ -374,10 +286,12 @@ public class CreeperfallActive {
         return DroppedItemsResult.pass(loot);
     }
 
+    @Deprecated
     private InteractionResult onUseItem(ServerPlayer player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         if (stack.getItem() == Items.COMPASS) {
+            var participants = participantManager.getParticipants();
             CreeperfallShop.create(participants.get(PlayerRef.of(player)), this, config.shopConfig);
             return InteractionResult.SUCCESS_SERVER;
         }
@@ -392,7 +306,9 @@ public class CreeperfallActive {
         Component message = Component.translatable("game.creeperfall.end.success.all");
         SoundEvent sound = SoundEvents.VILLAGER_CELEBRATE;
 
-        if (hasPlayerDied) {
+        if (participantManager.hasPlayerDied()) {
+            // TODO: Get participants from ParticipantManager
+            var participants = participantManager.getParticipants();
             if (!participants.isEmpty()) {
                 List<CreeperfallParticipant> survivorsList = new ArrayList<>(participants.values());
 
