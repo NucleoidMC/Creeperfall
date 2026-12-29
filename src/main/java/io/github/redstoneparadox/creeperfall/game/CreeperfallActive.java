@@ -9,7 +9,6 @@ import io.github.redstoneparadox.creeperfall.game.map.CreeperfallMap;
 import io.github.redstoneparadox.creeperfall.game.participant.CreeperfallParticipant;
 import io.github.redstoneparadox.creeperfall.game.participant.ParticipantManager;
 import io.github.redstoneparadox.creeperfall.game.shop.CreeperfallShop;
-import io.github.redstoneparadox.creeperfall.game.spawning.CreeperfallPlayerSpawnLogic;
 import io.github.redstoneparadox.creeperfall.game.util.EntityTracker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -67,7 +66,6 @@ public class CreeperfallActive {
 
     // TODO replace with ServerPlayerEntity if players are removed upon leaving
     private final EntityTracker tracker;
-    private final CreeperfallPlayerSpawnLogic playerSpawnLogic;
     private final ParticipantManager participantManager;
     private final CreeperfallWaveManager waveManager;
     private final CreeperfallWaveBar waveBar;
@@ -84,7 +82,6 @@ public class CreeperfallActive {
         this.gameMap = map;
 		this.participantManager = participantManager;
 		this.tracker = new EntityTracker();
-        this.playerSpawnLogic = new CreeperfallPlayerSpawnLogic(level, map);
 
         // TODO: Grab block bounds from map region
         // TODO: Clean this up and get rid of the old logic, maybe even get rid of this class altogether
