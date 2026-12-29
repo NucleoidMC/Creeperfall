@@ -1,11 +1,10 @@
 package io.github.redstoneparadox.creeperfall.entity.ai.goal;
 
 import io.github.redstoneparadox.creeperfall.game.util.EntityTracker;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;

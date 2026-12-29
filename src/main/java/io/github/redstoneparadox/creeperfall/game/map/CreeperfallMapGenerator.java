@@ -1,8 +1,8 @@
 package io.github.redstoneparadox.creeperfall.game.map;
 
 import io.github.redstoneparadox.creeperfall.game.config.CreeperfallMapConfig;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 import xyz.nucleoid.map_templates.MapTemplate;
 
 import java.util.ArrayList;

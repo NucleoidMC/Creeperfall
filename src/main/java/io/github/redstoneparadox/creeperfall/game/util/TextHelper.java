@@ -1,7 +1,7 @@
 package io.github.redstoneparadox.creeperfall.game.util;
 
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import org.apache.commons.lang3.text.WordUtils;
 
 import java.util.ArrayList;

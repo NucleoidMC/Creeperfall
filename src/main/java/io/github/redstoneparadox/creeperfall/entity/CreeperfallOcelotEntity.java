@@ -2,14 +2,11 @@ package io.github.redstoneparadox.creeperfall.entity;
 
 import io.github.redstoneparadox.creeperfall.entity.ai.goal.CreeperfallFollowTargetGoal;
 import io.github.redstoneparadox.creeperfall.game.util.EntityTracker;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Entity.RemovalReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.animal.feline.Ocelot;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.Level;
 
 import java.util.Set;

@@ -1,10 +1,10 @@
 package io.github.redstoneparadox.creeperfall.game.util;
 
-import net.minecraft.util.FormattedCharSink;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.FormattedCharSink;
 
 public class OrderedTextReader implements FormattedCharSink {
 	private MutableComponent text = Component.empty();

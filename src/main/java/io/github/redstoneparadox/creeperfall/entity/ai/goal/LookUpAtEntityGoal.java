@@ -1,10 +1,10 @@
 package io.github.redstoneparadox.creeperfall.entity.ai.goal;
 
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.player.Player;
 
 public class LookUpAtEntityGoal extends LookAtPlayerGoal {
 	public LookUpAtEntityGoal(Mob mob, Class<? extends LivingEntity> targetType, float range) {
