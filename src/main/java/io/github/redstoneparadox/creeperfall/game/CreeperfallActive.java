@@ -83,7 +83,6 @@ public class CreeperfallActive {
     private final EntityTracker tracker;
     private final CreeperfallPlayerSpawnLogic playerSpawnLogic;
     private final ParticipantManager participantManager;
-    private final CreeperfallStageManager stageManager;
     private final CreeperfallWaveManager waveManager;
     private final CreeperfallWaveBar waveBar;
     private final ServerLevel level;
@@ -117,7 +116,6 @@ public class CreeperfallActive {
                 new BlockPos((int) positiveBound, y, (int) positiveBound)
         );
 
-        this.stageManager = new CreeperfallStageManager();
         this.waveManager = new CreeperfallWaveManager(
                 gameSpace,
                 this,
@@ -208,7 +206,7 @@ public class CreeperfallActive {
     }
 
     private void onOpen() {
-        this.stageManager.onOpen(this.level.getGameTime(), this.config);
+
     }
 
     private void onClose() {
