@@ -113,6 +113,7 @@ public class CreeperfallActive {
 
     public static void open(GameSpace gameSpace, ServerLevel level, CreeperfallMap map, CreeperfallConfig config, ParticipantManager participantManager) {
         gameSpace.setActivity(game -> {
+            participantManager.start();
             GlobalWidgets widgets = GlobalWidgets.addTo(game);
             CreeperfallActive active = new CreeperfallActive(gameSpace, level, map, widgets, config, participantManager);
 
@@ -213,6 +214,10 @@ public class CreeperfallActive {
 
         if (!finished) {
             finished = noPlayers;
+
+            if (finished) {
+                participantManager.finish();
+            }
         } else {
             this.broadcastResult();
 

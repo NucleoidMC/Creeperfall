@@ -61,7 +61,7 @@ public class ParticipantManager {
 		this.config = config;
 	}
 
-	public void startGame() {
+	public void start() {
 		started = true;
 	}
 
