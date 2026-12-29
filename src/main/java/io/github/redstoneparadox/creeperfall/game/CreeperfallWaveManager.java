@@ -1,6 +1,7 @@
 package io.github.redstoneparadox.creeperfall.game;
 
 import io.github.redstoneparadox.creeperfall.entity.CreeperfallCreeper;
+import io.github.redstoneparadox.creeperfall.game.config.CreeperConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -13,22 +14,20 @@ public final class CreeperfallWaveManager {
 	private final GameSpace gameSpace;
 	private final CreeperfallActive game;
 	private final ServerLevel level;
+	private final CreeperConfig config;
 	private int totalCreepers = 1;
 	private int creepersRemaining = totalCreepers;
 	private int unspawnedCreepers = totalCreepers;
-	private final int totalWaves;
 	private int currentWave = 1;
 	private int countdownToNextSpawn = 0;
-	private final int spawnDelay;
 	private final BlockBounds spawningBounds;
 	private final RandomSource random;
 
-	public CreeperfallWaveManager(GameSpace gameSpace, CreeperfallActive game, ServerLevel level, int totalWaves, int spawnDelay, BlockBounds spawningBounds, RandomSource random) {
+	public CreeperfallWaveManager(GameSpace gameSpace, CreeperfallActive game, ServerLevel level, CreeperConfig config, BlockBounds spawningBounds, RandomSource random) {
 		this.gameSpace = gameSpace;
 		this.game = game;
 		this.level = level;
-		this.totalWaves = totalWaves;
-		this.spawnDelay = spawnDelay;
+		this.config = config;
 		this.spawningBounds = spawningBounds;
 		this.random = random;
 	}
@@ -38,11 +37,12 @@ public final class CreeperfallWaveManager {
 		if (unspawnedCreepers > 0) countdownToNextSpawn -= 1;
 
 		int livingCreepers = creepersRemaining - unspawnedCreepers;
+		int spawnDelay = config.spawnDelaySeconds * 20;
 
 		if (creepersRemaining <= 0) {
-			if (currentWave >= totalWaves) return true;
+			if (currentWave >= config.waves) return true;
 
-			this.totalCreepers += 0;
+			this.totalCreepers += config.creepersPerWave;
 			this.creepersRemaining = totalCreepers;
 			this.unspawnedCreepers = totalCreepers;
 			countdownToNextSpawn = spawnDelay;
@@ -62,7 +62,7 @@ public final class CreeperfallWaveManager {
 	}
 
 	public void updateWaveBar(CreeperfallWaveBar waveBar) {
-		waveBar.update(currentWave, totalWaves, creepersRemaining, totalCreepers);
+		waveBar.update(currentWave, config.waves, creepersRemaining, totalCreepers);
 	}
 
 	private void spawnCreeper() {

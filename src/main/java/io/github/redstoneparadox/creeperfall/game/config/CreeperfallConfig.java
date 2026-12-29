@@ -14,7 +14,7 @@ public class CreeperfallConfig {
             WaitingLobbyConfig.CODEC.fieldOf("players").forGetter(config -> config.playerConfig),
             CreeperfallMapConfig.CODEC.fieldOf("map").forGetter(config -> config.mapConfig),
             CreeperfallShopConfig.CODEC.fieldOf("shop").forGetter(config -> config.shopConfig),
-            CreeperfallCreeperConfig.CODEC.fieldOf("creepers").forGetter(config -> config.creeperConfig),
+            CreeperConfig.CODEC.fieldOf("creepers").forGetter(config -> config.creeperConfig),
             Codec.INT.fieldOf("time_limit_secs").forGetter(config -> config.timeLimitSecs),
             Codec.INT.listOf().fieldOf("max_arrows").forGetter(config -> config.maxArrows),
             Codec.INT.fieldOf("arrow_replenish_time_secs").forGetter(config -> config.arrowReplenishTimeSeconds),
@@ -24,7 +24,7 @@ public class CreeperfallConfig {
     public final WaitingLobbyConfig playerConfig;
     public final CreeperfallMapConfig mapConfig;
     public final CreeperfallShopConfig shopConfig;
-    public final CreeperfallCreeperConfig creeperConfig;
+    public final CreeperConfig creeperConfig;
     public final int timeLimitSecs;
     public final List<Integer> maxArrows;
     public final int arrowReplenishTimeSeconds;
@@ -34,7 +34,7 @@ public class CreeperfallConfig {
             WaitingLobbyConfig playerConfig,
             CreeperfallMapConfig mapConfig,
             CreeperfallShopConfig shopConfig,
-            CreeperfallCreeperConfig creeperConfig,
+            CreeperConfig creeperConfig,
             int timeLimitSecs,
             List<Integer>  maxArrows,
             int arrowReplenishTimeSeconds,

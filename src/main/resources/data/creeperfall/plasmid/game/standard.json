@@ -19,12 +19,10 @@
     "ocelot_price": 28
   },
   "creepers": {
-    "stages": 6,
-    "stage_length_secs": 30,
-    "spawn_count_increment": 0.7,
-    "spawn_delay_secs": 4,
-    "spawn_height": 50,
-    "fall_speed_multiplier": 0.75
+    "waves": 10,
+    "creepers_per_wave": 5,
+    "spawn_delay_seconds": 4,
+    "spawn_height": 30
   },
   "time_limit_secs": 200,
   "max_arrows": [4, 8, 12, 16, 20],

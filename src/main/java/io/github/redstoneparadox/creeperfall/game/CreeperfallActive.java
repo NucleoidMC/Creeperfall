@@ -84,7 +84,6 @@ public class CreeperfallActive {
 		this.tracker = new EntityTracker();
 
         // TODO: Grab block bounds from map region
-        // TODO: Clean this up and get rid of the old logic, maybe even get rid of this class altogether
         int size = config.mapConfig.size;
         double radius = size / 2.0 - 0.5;
         int adjustmentConst = 0;
@@ -103,8 +102,7 @@ public class CreeperfallActive {
                 gameSpace,
                 this,
                 level,
-                6,
-                config.creeperConfig.spawnDelaySeconds * 20,
+                config.creeperConfig,
                 bounds,
                 random
                 );
