@@ -8,7 +8,7 @@ public class CreeperConfig {
 			instance -> instance.group(
 					Codec.INT.fieldOf("waves").forGetter(config -> config.waves),
 					Codec.INT.fieldOf("creepers_per_wave").forGetter(config -> config.creepersPerWave),
-					Codec.INT.fieldOf("spawn_delay_secs").forGetter(config -> config.spawnDelaySeconds),
+					Codec.INT.fieldOf("spawn_delay_seconds").forGetter(config -> config.spawnDelaySeconds),
 					Codec.INT.fieldOf("spawn_height").forGetter(config -> config.spawnHeight)
 			).apply(instance, CreeperConfig::new)
 	);
