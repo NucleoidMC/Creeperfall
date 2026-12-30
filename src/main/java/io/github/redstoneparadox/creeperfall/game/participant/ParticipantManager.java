@@ -73,6 +73,8 @@ public class ParticipantManager {
 
 			if (player != null) resetPlayer(player, player.gameMode());
 			else Creeperfall.LOGGER.warn("Null player tied to participant in ParticipantManager#start().");
+
+			participant.gameStarted = true;
 		}
 
 		replenishArrows();
