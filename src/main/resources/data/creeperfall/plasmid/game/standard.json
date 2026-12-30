@@ -21,8 +21,11 @@
   "creepers": {
     "waves": 10,
     "creepers_per_wave": 5,
-    "spawn_delay_seconds": 4,
-    "spawn_height": 30
+    "max_spawn_seconds": 4,
+    "min_spawn_seconds": 1,
+    "min_spawn_count": 1,
+    "max_spawn_count": 3,
+    "spawn_height": 50
   },
   "time_limit_secs": 200,
   "max_arrows": [4, 8, 12, 16, 20],

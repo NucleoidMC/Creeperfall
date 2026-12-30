@@ -8,21 +8,30 @@ public class CreeperConfig {
 			instance -> instance.group(
 					Codec.INT.fieldOf("waves").forGetter(config -> config.waves),
 					Codec.INT.fieldOf("creepers_per_wave").forGetter(config -> config.creepersPerWave),
-					Codec.INT.fieldOf("spawn_delay_seconds").forGetter(config -> config.spawnDelaySeconds),
+					Codec.INT.fieldOf("max_spawn_seconds").forGetter(config -> config.maxSpawnSeconds),
+					Codec.INT.fieldOf("min_spawn_seconds").forGetter(config -> config.minSpawnSeconds),
+					Codec.INT.fieldOf("min_spawn_count").forGetter(config -> config.minSpawnCount),
+					Codec.INT.fieldOf("max_spawn_count").forGetter(config -> config.maxSpawnCount),
 					Codec.INT.fieldOf("spawn_height").forGetter(config -> config.spawnHeight)
 			).apply(instance, CreeperConfig::new)
 	);
 
 	public final int waves;
 	public final int creepersPerWave;
-	public final int spawnDelaySeconds;
+	public final int maxSpawnSeconds;
+	public final int minSpawnSeconds;
+	public final int minSpawnCount;
+	public final int maxSpawnCount;
 	@Deprecated()
 	public final int spawnHeight;
 
-	public CreeperConfig(int waves, int creepersPerWave, int spawnDelaySeconds, int spawnHeight) {
+	public CreeperConfig(int waves, int creepersPerWave, int maxSpawnSeconds, int minSpawnSeconds, int minSpawnCount, int maxSpawnCount, int spawnHeight) {
 		this.waves = waves;
 		this.creepersPerWave = creepersPerWave;
-		this.spawnDelaySeconds = spawnDelaySeconds;
+		this.maxSpawnSeconds = maxSpawnSeconds;
+		this.minSpawnSeconds = minSpawnSeconds;
+		this.minSpawnCount = minSpawnCount;
+		this.maxSpawnCount = maxSpawnCount;
 		this.spawnHeight = spawnHeight;
 	}
 }

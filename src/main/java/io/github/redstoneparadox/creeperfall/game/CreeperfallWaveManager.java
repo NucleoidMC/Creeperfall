@@ -37,7 +37,6 @@ public final class CreeperfallWaveManager {
 		if (unspawnedCreepers > 0) countdownToNextSpawn -= 1;
 
 		int livingCreepers = creepersRemaining - unspawnedCreepers;
-		int spawnDelay = config.spawnDelaySeconds * 20;
 
 		if (creepersRemaining <= 0) {
 			if (currentWave >= config.waves) return true;
@@ -45,15 +44,21 @@ public final class CreeperfallWaveManager {
 			this.totalCreepers += config.creepersPerWave;
 			this.creepersRemaining = totalCreepers;
 			this.unspawnedCreepers = totalCreepers;
-			countdownToNextSpawn = spawnDelay;
+			countdownToNextSpawn = getNextSpawnCountdown();
 			currentWave += 1;
 		} else if (unspawnedCreepers > 0 && countdownToNextSpawn <= 0 && livingCreepers < 5) {
-			spawnCreeper();
-			unspawnedCreepers -= 1;
-			countdownToNextSpawn = spawnDelay;
+			spawnCreepers();
+			countdownToNextSpawn = getNextSpawnCountdown();
 		}
 
 		return false;
+	}
+
+	private int getNextSpawnCountdown() {
+		int minSpawnDelay = config.minSpawnSeconds * 20;
+		int maxSpawnDelay = config.maxSpawnSeconds * 20;
+
+		return random.nextIntBetweenInclusive(minSpawnDelay, maxSpawnDelay);
 	}
 
 	// TODO: Should not need CreeperfallActive to have to call this.
@@ -65,17 +70,24 @@ public final class CreeperfallWaveManager {
 		waveBar.update(currentWave, config.waves, creepersRemaining, totalCreepers);
 	}
 
-	private void spawnCreeper() {
-		BlockPos min = this.spawningBounds.min();
-		BlockPos max = this.spawningBounds.max();
+	private void spawnCreepers() {
+		int spawnCount = random.nextIntBetweenInclusive(config.minSpawnCount, config.maxSpawnCount);
+		spawnCount = Math.min(spawnCount, unspawnedCreepers);
 
-		double x = random.nextIntBetweenInclusive(min.getX(), max.getX());
-		double y = random.nextIntBetweenInclusive(min.getY(), max.getY());
-		double z = random.nextIntBetweenInclusive(min.getZ(), max.getZ());
+		for (int i = 0; i < spawnCount; i++) {
+			BlockPos min = this.spawningBounds.min();
+			BlockPos max = this.spawningBounds.max();
 
-		Creeper creeper = new CreeperfallCreeper(this.level, 0.75, 0.02, 0.02);
+			double x = random.nextIntBetweenInclusive(min.getX(), max.getX());
+			double y = random.nextIntBetweenInclusive(min.getY(), max.getY());
+			double z = random.nextIntBetweenInclusive(min.getZ(), max.getZ());
 
-		creeper.setHealth(0.5f);
-		game.spawnEntity(creeper, x, y, z, EntitySpawnReason.MOB_SUMMONED);
+			Creeper creeper = new CreeperfallCreeper(this.level, 0.75, 0.02, 0.02);
+
+			creeper.setHealth(0.5f);
+			game.spawnEntity(creeper, x, y, z, EntitySpawnReason.MOB_SUMMONED);
+
+			unspawnedCreepers -= 1;
+		}
 	}
 }
