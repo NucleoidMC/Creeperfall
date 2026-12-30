@@ -144,7 +144,9 @@ public class ParticipantManager {
 	}
 
 	private EventResult onPlayerDamage(ServerPlayer player, DamageSource source, float amount) {
-		return source.is(DamageTypes.EXPLOSION) && started && !finished ? EventResult.PASS : EventResult.DENY;
+		Entity sourceEntity = source.getEntity();
+
+		return sourceEntity instanceof Creeper ? EventResult.ALLOW : EventResult.DENY;
 	}
 
 	private EventResult onPlayerDeath(ServerPlayer player, DamageSource source) {
@@ -169,7 +171,7 @@ public class ParticipantManager {
 	}
 
 	private void spawnPlayer(ServerPlayer player) {
-		resetPlayer(player, this.gameSpace.getPlayers().participants().contains(player) ? GameType.ADVENTURE : GameType.SPECTATOR);
+		resetPlayer(player, this.participants.containsKey(PlayerRef.of(player)) ? GameType.ADVENTURE : GameType.SPECTATOR);
 
 		BlockPos pos = this.map.spawn;
 		if (pos == null) {
