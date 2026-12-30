@@ -233,6 +233,8 @@ public class CreeperfallActive {
     }
 
     private EventResult onExplosion(Explosion explosion, List<BlockPos> blockPos) {
+        if (explosion.getDirectSourceEntity() instanceof Creeper) waveManager.onCreeperDeath();
+
         blockPos.clear();
 
         return EventResult.PASS;
