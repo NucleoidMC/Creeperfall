@@ -15,10 +15,10 @@ public final class CreeperfallWaveManager {
 	private final CreeperfallActive game;
 	private final ServerLevel level;
 	private final CreeperConfig config;
-	private int totalCreepers = 1;
+	private int totalCreepers = 0;
 	private int creepersRemaining = totalCreepers;
 	private int unspawnedCreepers = totalCreepers;
-	private int currentWave = 1;
+	private int currentWave = 0;
 	private int countdownToNextSpawn = 0;
 	private final BlockBounds spawningBounds;
 	private final RandomSource random;

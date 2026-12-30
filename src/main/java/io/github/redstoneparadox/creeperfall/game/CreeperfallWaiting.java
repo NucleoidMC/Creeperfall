@@ -56,7 +56,7 @@ public class CreeperfallWaiting {
     }
 
     private GameResult requestStart() {
-        CreeperfallActive.open(this.gameSpace, this.level, this.map, this.config, this.participantManager);
+        CreeperfallActive.open(this.gameSpace, this.level, this.map, this.config);
         return GameResult.ok();
     }
 

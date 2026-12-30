@@ -61,8 +61,21 @@ public class ParticipantManager {
 		this.config = config;
 	}
 
+	public boolean hasStarted() {
+		return started;
+	}
+
 	public void start() {
 		started = true;
+
+		for (CreeperfallParticipant participant: participants.values()) {
+			var player = participant.getPlayerEntity();
+
+			if (player != null) resetPlayer(player, player.gameMode());
+			else Creeperfall.LOGGER.warn("Null player tied to participant in ParticipantManager#start().");
+		}
+
+		replenishArrows();
 	}
 
 	public void finish() {
@@ -82,15 +95,19 @@ public class ParticipantManager {
 			arrowReplenishCountdown -= 1;
 
 			if (arrowReplenishCountdown <= 0) {
-				for (CreeperfallParticipant participant: participants.values()) {
-					participant.replenishArrows();
-				}
+				replenishArrows();
 
 				arrowReplenishCountdown = arrowReplenishTime;
 			}
 		}
 
 		return participants.size();
+	}
+
+	public void replenishArrows() {
+		for (CreeperfallParticipant participant: participants.values()) {
+			participant.replenishArrows();
+		}
 	}
 
 	public void listen(GameActivity game) {
@@ -150,7 +167,7 @@ public class ParticipantManager {
 	}
 
 	private void spawnPlayer(ServerPlayer player) {
-		resetPlayer(player, this.gameSpace.getPlayers().participants().contains(player) ? GameType.ADVENTURE : GameType.SPECTATOR, true);
+		resetPlayer(player, this.gameSpace.getPlayers().participants().contains(player) ? GameType.ADVENTURE : GameType.SPECTATOR);
 
 		BlockPos pos = this.map.spawn;
 		if (pos == null) {
@@ -165,11 +182,10 @@ public class ParticipantManager {
 		player.teleportTo(this.level, x, pos.getY(), z, Set.of(), 0.0F, 0.0F, false);
 	}
 
-	public void resetPlayer(ServerPlayer player, GameType gameMode, boolean lobby) {
+	public void resetPlayer(ServerPlayer player, GameType gameMode) {
 		player.setGameMode(gameMode);
 		player.setDeltaMovement(Vec3.ZERO);
 		player.fallDistance = 0.0f;
-		// player.inventory.clear();
 		player.containerMenu.setCarried(ItemStack.EMPTY);
 
 		player.addEffect(new MobEffectInstance(
@@ -180,7 +196,7 @@ public class ParticipantManager {
 				false
 		));
 
-		if (gameMode != GameType.SPECTATOR && !lobby) {
+		if (gameMode != GameType.SPECTATOR && started && !finished) {
 			ItemStack compassStack = new ItemStack(Items.COMPASS);
 
 			compassStack.set(DataComponents.ITEM_NAME, Component.translatable("shop.creeperfall.title").withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
@@ -189,10 +205,9 @@ public class ParticipantManager {
 			ItemStack bowStack = new ItemStack(Items.BOW);
 			bowStack.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
 			player.addItem(bowStack);
-			//player.giveItemStack(new ItemStack(Items.ARROW, config.maxArrows.get(0)));
 		}
 
-		if (lobby) {
+		if (!started) {
             /*ItemStack bookStack = new ItemStack(Items.WRITTEN_BOOK);
             NbtCompound nbt = bookStack.getOrCreateNbt();
             NbtList pages = new NbtList();

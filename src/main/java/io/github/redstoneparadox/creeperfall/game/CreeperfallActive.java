@@ -75,12 +75,12 @@ public class CreeperfallActive {
     private boolean resultBroadcast = false;
     private int closeCountdown = 20 * 30;
 
-    private CreeperfallActive(GameSpace gameSpace, ServerLevel level, CreeperfallMap map, GlobalWidgets widgets, CreeperfallConfig config, ParticipantManager participantManager) {
+    private CreeperfallActive(GameSpace gameSpace, ServerLevel level, CreeperfallMap map, GlobalWidgets widgets, CreeperfallConfig config) {
         this.gameSpace = gameSpace;
         this.level = level;
         this.config = config;
         this.gameMap = map;
-		this.participantManager = participantManager;
+        this.participantManager = new ParticipantManager(config, level, map, gameSpace);
 		this.tracker = new EntityTracker();
 
         // TODO: Grab block bounds from map region
@@ -109,11 +109,10 @@ public class CreeperfallActive {
         this.waveBar = new CreeperfallWaveBar(widgets);
     }
 
-    public static void open(GameSpace gameSpace, ServerLevel level, CreeperfallMap map, CreeperfallConfig config, ParticipantManager participantManager) {
+    public static void open(GameSpace gameSpace, ServerLevel level, CreeperfallMap map, CreeperfallConfig config) {
         gameSpace.setActivity(game -> {
-            participantManager.start();
             GlobalWidgets widgets = GlobalWidgets.addTo(game);
-            CreeperfallActive active = new CreeperfallActive(gameSpace, level, map, widgets, config, participantManager);
+            CreeperfallActive active = new CreeperfallActive(gameSpace, level, map, widgets, config);
 
             game.setRule(GameRuleType.CRAFTING, EventResult.DENY);
             game.setRule(GameRuleType.PORTALS, EventResult.DENY);
@@ -136,6 +135,8 @@ public class CreeperfallActive {
             game.listen(ItemUseEvent.EVENT, active::onUseItem);
 
             game.listen(ProjectileHitEvent.ENTITY, active::onEntityHit);
+
+            active.participantManager.listen(game);
         });
     }
 
@@ -201,6 +202,10 @@ public class CreeperfallActive {
     }
 
     private void tick() {
+        if (!participantManager.hasStarted()) {
+            participantManager.start();
+        }
+
         tracker.clean(); // TODO: Figure out a better way to do this
         int remaining = participantManager.tick();
         boolean noPlayers = remaining == 0;
