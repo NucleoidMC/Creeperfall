@@ -25,6 +25,16 @@
     "min_spawn_seconds": 1,
     "min_spawn_count": 1,
     "max_spawn_count": 3,
+    "variants": [
+      {
+        "variant": "regular",
+        "weight": 10
+      },
+      {
+        "variant": "charged",
+        "weight": 3
+      }
+    ],
     "spawn_height": 50
   },
   "time_limit_secs": 200,

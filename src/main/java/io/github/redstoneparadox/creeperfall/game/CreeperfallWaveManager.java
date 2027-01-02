@@ -1,7 +1,9 @@
 package io.github.redstoneparadox.creeperfall.game;
 
+import io.github.redstoneparadox.creeperfall.Creeperfall;
 import io.github.redstoneparadox.creeperfall.entity.CreeperfallCreeper;
 import io.github.redstoneparadox.creeperfall.game.config.CreeperConfig;
+import io.github.redstoneparadox.creeperfall.game.config.VariantConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -22,6 +24,7 @@ public final class CreeperfallWaveManager {
 	private int countdownToNextSpawn = 0;
 	private final BlockBounds spawningBounds;
 	private final RandomSource random;
+	private final int totalWeight;
 
 	public CreeperfallWaveManager(GameSpace gameSpace, CreeperfallActive game, ServerLevel level, CreeperConfig config, BlockBounds spawningBounds, RandomSource random) {
 		this.gameSpace = gameSpace;
@@ -30,6 +33,13 @@ public final class CreeperfallWaveManager {
 		this.config = config;
 		this.spawningBounds = spawningBounds;
 		this.random = random;
+		int weight = 0;
+
+		for (VariantConfig variant: config.variants) {
+			weight += variant.weight;
+		}
+
+		this.totalWeight = weight;
 	}
 
 	public boolean tick() {
@@ -82,12 +92,38 @@ public final class CreeperfallWaveManager {
 			double y = random.nextIntBetweenInclusive(min.getY(), max.getY());
 			double z = random.nextIntBetweenInclusive(min.getZ(), max.getZ());
 
-			Creeper creeper = new CreeperfallCreeper(this.level, 0.75, 0.02, 0.02);
+			Creeper creeper = selectVariant();
 
 			creeper.setHealth(0.5f);
 			game.spawnEntity(creeper, x, y, z, EntitySpawnReason.MOB_SUMMONED);
 
 			unspawnedCreepers -= 1;
 		}
+	}
+
+	private Creeper selectVariant() {
+		int targetWeight = random.nextIntBetweenInclusive(1, totalWeight);
+		int weight = 0;
+
+		for (VariantConfig variant: config.variants) {
+			weight += variant.weight;
+
+			if (targetWeight <= weight) {
+				switch (variant.variant) {
+					case REGULAR -> {
+						return new CreeperfallCreeper(this.level, 0.75, 0.02, 0.02);
+					}
+					case CHARGED -> {
+						CreeperfallCreeper creeper = new CreeperfallCreeper(this.level, 0.75, 0.02, 0.02);
+
+						creeper.setCharged(true);
+						return creeper;
+					}
+				}
+			}
+		}
+
+		Creeperfall.LOGGER.error("Variant selection failed; returning default creeper.");
+		return new CreeperfallCreeper(this.level, 0.75, 0.02, 0.02);
 	}
 }

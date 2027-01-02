@@ -1,6 +1,7 @@
 package io.github.redstoneparadox.creeperfall.game;
 
 import io.github.redstoneparadox.creeperfall.Creeperfall;
+import io.github.redstoneparadox.creeperfall.entity.CreeperfallCreeper;
 import io.github.redstoneparadox.creeperfall.entity.CreeperfallGuardian;
 import io.github.redstoneparadox.creeperfall.entity.CreeperfallOcelot;
 import io.github.redstoneparadox.creeperfall.entity.CreeperfallSkeleton;
@@ -197,8 +198,20 @@ public class CreeperfallActive {
     }
 
     private EventResult onEntityHit(Projectile entity, EntityHitResult hitResult) {
-        if (!(hitResult.getEntity() instanceof Creeper)) return EventResult.DENY;
-        return EventResult.PASS;
+        if (hitResult.getEntity() instanceof CreeperfallCreeper) {
+            CreeperfallCreeper creeper = (CreeperfallCreeper) hitResult.getEntity();
+
+            if (creeper.isPowered()) {
+                creeper.setCharged(false);
+                entity.kill(level);
+
+                return EventResult.DENY;
+            }
+
+            return EventResult.PASS;
+        }
+
+        return EventResult.DENY;
     }
 
     private void tick() {

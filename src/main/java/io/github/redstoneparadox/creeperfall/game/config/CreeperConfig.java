@@ -3,6 +3,8 @@ package io.github.redstoneparadox.creeperfall.game.config;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import java.util.List;
+
 public class CreeperConfig {
 	public static final Codec<CreeperConfig> CODEC = RecordCodecBuilder.create(
 			instance -> instance.group(
@@ -12,6 +14,7 @@ public class CreeperConfig {
 					Codec.INT.fieldOf("min_spawn_seconds").forGetter(config -> config.minSpawnSeconds),
 					Codec.INT.fieldOf("min_spawn_count").forGetter(config -> config.minSpawnCount),
 					Codec.INT.fieldOf("max_spawn_count").forGetter(config -> config.maxSpawnCount),
+					Codec.list(VariantConfig.CODEC).fieldOf("variants").forGetter(config -> config.variants),
 					Codec.INT.fieldOf("spawn_height").forGetter(config -> config.spawnHeight)
 			).apply(instance, CreeperConfig::new)
 	);
@@ -22,16 +25,18 @@ public class CreeperConfig {
 	public final int minSpawnSeconds;
 	public final int minSpawnCount;
 	public final int maxSpawnCount;
+	public final List<VariantConfig> variants;
 	@Deprecated()
 	public final int spawnHeight;
 
-	public CreeperConfig(int waves, int creepersPerWave, int maxSpawnSeconds, int minSpawnSeconds, int minSpawnCount, int maxSpawnCount, int spawnHeight) {
+	public CreeperConfig(int waves, int creepersPerWave, int maxSpawnSeconds, int minSpawnSeconds, int minSpawnCount, int maxSpawnCount, List<VariantConfig> variants, int spawnHeight) {
 		this.waves = waves;
 		this.creepersPerWave = creepersPerWave;
 		this.maxSpawnSeconds = maxSpawnSeconds;
 		this.minSpawnSeconds = minSpawnSeconds;
 		this.minSpawnCount = minSpawnCount;
 		this.maxSpawnCount = maxSpawnCount;
+		this.variants = variants;
 		this.spawnHeight = spawnHeight;
 	}
 }

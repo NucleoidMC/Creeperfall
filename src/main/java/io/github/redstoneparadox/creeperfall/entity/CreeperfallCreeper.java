@@ -1,6 +1,7 @@
 package io.github.redstoneparadox.creeperfall.entity;
 
 import io.github.redstoneparadox.creeperfall.entity.ai.goal.CreeperfallFollowTargetGoal;
+import io.github.redstoneparadox.creeperfall.mixin.CreeperAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityTypes;
@@ -102,5 +103,11 @@ public class CreeperfallCreeper extends Creeper {
 	@Override
 	public boolean causeFallDamage(double fallDistance, float damagePerDistance, DamageSource damageSource) {
 		return false;
+	}
+
+	public void setCharged(boolean charged) {
+		var data = ((CreeperAccessor)this).getDataIsPowered();
+
+		this.entityData.set(data, charged);
 	}
 }
